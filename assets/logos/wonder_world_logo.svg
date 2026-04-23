@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#7ec8e3"/>
+      <stop offset="50%" style="stop-color:#ff9f1c"/>
+      <stop offset="100%" style="stop-color:#ff6b6b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- Stars -->
+  <text x="50" y="50" font-size="20" opacity="0.8">⭐</text>
+  <text x="450" y="80" font-size="16" opacity="0.6">✨</text>
+  <text x="100" y="450" font-size="24" opacity="0.7">🌟</text>
+  <text x="400" y="400" font-size="18" opacity="0.5">⭐</text>
+  <!-- Cloud -->
+  <text x="50" y="120" font-size="50" opacity="0.8">☁️</text>
+  <!-- Main Icon -->
+  <g transform="translate(256, 180)">
+    <text x="0" y="20" text-anchor="middle" font-size="80">🌈</text>
+  </g>
+  <!-- Title -->
+  <text x="256" y="300" text-anchor="middle" font-family="Comic Sans MS" font-size="56" fill="#fff" font-weight="bold">WONDER</text>
+  <text x="256" y="360" text-anchor="middle" font-family="Comic Sans MS" font-size="56" fill="#fff" font-weight="bold">WORLD</text>
+  <!-- Tagline -->
+  <text x="256" y="400" text-anchor="middle" font-family="Arial" font-size="20" fill="#fff" letter-spacing="2" font-weight="bold" text-shadow="2px 2px 0 #0abde3">FUN • LEARN • EXPLORE</text>
+  <!-- Rainbow -->
+  <path d="M0,420 Q256,480 512,420" fill="none" stroke="#fff" stroke-width="8" opacity="0.6"/>
+</svg>

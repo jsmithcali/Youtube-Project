@@ -1,0 +1,126 @@
+{
+  "name": "00_Master_Coordinator",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{"field": "hours", "hoursInterval": 4}]
+        }
+      },
+      "id": "master_trigger",
+      "name": "Master Trigger (Every 4h)",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Master coordinator - routes to correct workflow based on time\n\nconst hour = new Date().getHours();\nconst channels = [\n  { name: 'daily_truth', niches: ['finance', 'tech', 'true_crime', 'health', 'business'] },\n  { name: 'hype_zone', niches: ['gaming', 'music', 'tech', 'sports', 'anime'] },\n  { name: 'wonder_world', niches: ['animals', 'stories', 'educational', 'songs'] }\n];\n\n// Determine which channel needs content\nlet tasks = [];\n\nif (hour === 6) {\n  // Early morning - Kids content\n  tasks.push({ channel: 'wonder_world', type: 'long', niche: 'stories' });\n} else if (hour === 9) {\n  // Morning - Adult long + teen short\n  tasks.push({ channel: 'daily_truth', type: 'long', niche: 'finance' });\n  tasks.push({ channel: 'hype_zone', type: 'short', niche: 'gaming' });\n} else if (hour === 12) {\n  // Lunch - Teen long + kids short\n  tasks.push({ channel: 'hype_zone', type: 'long', niche: 'music' });\n  tasks.push({ channel: 'wonder_world', type: 'short', niche: 'animals' });\n} else if (hour === 15) {\n  // Afternoon - Adult short + teen short\n  tasks.push({ channel: 'daily_truth', type: 'short', niche: 'tech' });\n  tasks.push({ channel: 'hype_zone', type: 'short', niche: 'sports' });\n} else if (hour === 18) {\n  // Evening - All channels\n  tasks.push({ channel: 'wonder_world', type: 'long', niche: 'educational' });\n  tasks.push({ channel: 'hype_zone', type: 'short', niche: 'anime' });\n} else if (hour === 21) {\n  // Night - Kids short + teen short\n  tasks.push({ channel: 'wonder_world', type: 'short', niche: 'songs' });\n  tasks.push({ channel: 'daily_truth', type: 'short', niche: 'health' });\n}\n\nreturn tasks.map(t => ({ json: t }));"
+      },
+      "id": "route_tasks",
+      "name": "Route Tasks",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "operation": "execute",
+        "workflowId": "01_Trend_Detection",
+        "executionMode": "manual"
+      },
+      "id": "call_trend",
+      "name": "Call Trend Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [650, 200]
+    },
+    {
+      "parameters": {
+        "operation": "execute",
+        "workflowId": "02_Script_Generation",
+        "executionMode": "manual"
+      },
+      "id": "call_script",
+      "name": "Call Script Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [650, 350]
+    },
+    {
+      "parameters": {
+        "operation": "execute",
+        "workflowId": "03_Voice_Generation",
+        "executionMode": "manual"
+      },
+      "id": "call_voice",
+      "name": "Call Voice Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [650, 500]
+    },
+    {
+      "parameters": {
+        "operation": "execute",
+        "workflowId": "04_Video_Creation",
+        "executionMode": "manual"
+      },
+      "id": "call_video",
+      "name": "Call Video Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "operation": "execute",
+        "workflowId": "05_Thumbnail_Creation",
+        "executionMode": "manual"
+      },
+      "id": "call_thumbnail",
+      "name": "Call Thumbnail Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "operation": "execute",
+        "workflowId": "06_YouTube_Upload",
+        "executionMode": "manual"
+      },
+      "id": "call_upload",
+      "name": "Call Upload Workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Master Trigger (Every 4h)": {
+      "main": [[{"node": "Route Tasks", "type": "main"}]]
+    },
+    "Route Tasks": {
+      "main": [
+        [{"node": "Call Trend Workflow", "type": "main"}],
+        [{"node": "Call Script Workflow", "type": "main"}],
+        [{"node": "Call Voice Workflow", "type": "main"}]
+      ]
+    },
+    "Call Trend Workflow": {
+      "main": [[{"node": "Call Script Workflow", "type": "main"}]]
+    },
+    "Call Script Workflow": {
+      "main": [[{"node": "Call Voice Workflow", "type": "main"}]]
+    },
+    "Call Voice Workflow": {
+      "main": [[{"node": "Call Video Workflow", "type": "main"}]]
+    },
+    "Call Video Workflow": {
+      "main": [[{"node": "Call Thumbnail Workflow", "type": "main"}]]
+    },
+    "Call Thumbnail Workflow": {
+      "main": [[{"node": "Call Upload Workflow", "type": "main"}]]
+    }
+  }
+}

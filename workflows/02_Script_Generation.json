@@ -1,0 +1,74 @@
+{
+  "name": "02_Script_Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "watch": true,
+        "path": "/scripts"
+      },
+      "id": "trigger",
+      "name": "File Trigger (Topic)",
+      "type": "n8n-nodes-base.file nodes",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent",
+        "options": {
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "contents": [{
+              "parts": [{
+                "text": "Write an engaging YouTube script for channel '{{$json.channel}}' on topic: {{$json.topic}}\n\nRequirements:\n- Hook in first 5 seconds\n- 10-15 min long-form content\n- Value-driven main content\n- Clear CTA at end\n- Tone: {{$json.tone}}\n\nScript structure:\n1. Hook (5s): Attention grabber\n2. Intro (30s): Introduce topic\n3. Main Body (10-12min): Detailed content\n4. CTA (15s): Like, subscribe, comment\n\nWrite the full script now:"
+              }]
+            }],
+            "generationConfig": {
+              "temperature": 0.9,
+              "maxOutputTokens": 4096
+            }
+          }
+        }
+      },
+      "id": "gemini_api",
+      "name": "Gemini AI Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = items[0].json;\nconst script = data.candidates?.[0]?.content?.parts?.[0]?.text || '';\n\n// Parse sections\nconst hookMatch = script.match(/[Hh]ook[:\\s]*([\\s\\S]*?)(?=[Ii]ntro|[Ii]ntroduction)/);\nconst introMatch = script.match(/[Ii]ntro(?:duction)?[:\\s]*([\\s\\S]*?)(?=[Mm]ain|[Bb]ody)/);\nconst mainMatch = script.match(/[Mm]ain[\\s-]?[Bb]ody[:\\s]*([\\s\\S]*?)(?=[Cc]TA|[Cc]lose|[Ee]nd)/);\nconst ctaMatch = script.match(/[Cc]TA[:\\s]*([\\s\\S]*)/);\n\nreturn [{\n  json: {\n    channel: data.channel,\n    topic: data.topic,\n    tone: data.tone,\n    script: script,\n    hook: hookMatch?.[1]?.trim() || '',\n    intro: introMatch?.[1]?.trim() || '',\n    mainContent: mainMatch?.[1]?.trim() || '',\n    cta: ctaMatch?.[1]?.trim() || '',\n    wordCount: script.split(/\\s+/).length,\n    createdAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "parse_script",
+      "name": "Parse Script",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "data": "={{$json.script}}",
+        "fileName": "script_{{$json.channel}}_{{$json.topic}}"
+      },
+      "id": "save_script",
+      "name": "Save Script",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "File Trigger (Topic)": {
+      "main": [[{"node": "Gemini AI Script", "type": "main"}]]
+    },
+    "Gemini AI Script": {
+      "main": [[{"node": "Parse Script", "type": "main"}]]
+    },
+    "Parse Script": {
+      "main": [[{"node": "Save Script", "type": "main"}]]
+    }
+  }
+}

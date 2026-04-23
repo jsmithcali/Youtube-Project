@@ -1,0 +1,62 @@
+{
+  "project": "YouTube Empire Automation",
+  "version": "1.0",
+  "created": "2026-04-03",
+  "channels": {
+    "daily_truth": {
+      "name": "Daily Truth",
+      "email": "theyoutubeprojectca@gmail.com",
+      "audience": "adult",
+      "niches": ["finance", "tech", "true_crime", "health", "business"],
+      "voice": "Brian",
+      "upload_times": ["09:00", "15:00"],
+      "video_length": "10-15 min",
+      "short_length": "30-60 sec",
+      "category_id": "22",
+      "channel_id": "UCOitvXUP0Xm96G-aokOmR4g",
+      "playlist_id": "YOUR_PLAYLIST_ID"
+    },
+    "hype_zone": {
+      "name": "Hype Zone",
+      "email": "theyoutubeprojectca@gmail.com",
+      "audience": "teen",
+      "niches": ["gaming", "music", "tech", "sports", "anime"],
+      "voice": "Eric",
+      "upload_times": ["12:00", "18:00", "21:00"],
+      "video_length": "5-15 min",
+      "short_length": "15-60 sec",
+      "category_id": "20",
+      "channel_id": "UCkGNNcHDkXaN-pg5KYpsfEw",
+      "playlist_id": "YOUR_PLAYLIST_ID"
+    },
+    "wonder_world": {
+      "name": "Wonder World",
+      "email": "theyoutubeprojectca@gmail.com",
+      "audience": "kids",
+      "niches": ["animals", "stories", "educational", "songs"],
+      "voice": "Ivy",
+      "upload_times": ["07:00", "16:00", "19:00"],
+      "video_length": "5-10 min",
+      "short_length": "30-60 sec",
+      "category_id": "27",
+      "channel_id": "UCcDl4O6VS_iQR9Frt4tJdiA",
+      "playlist_id": "YOUR_PLAYLIST_ID"
+    }
+  },
+  "automation": {
+    "schedule": "24/7",
+    "videos_per_day": 8,
+    "trend_check_interval_hours": 6
+  },
+  "revenue": {
+    "reinvest_percent": 10,
+    "keep_percent": 90
+  },
+  "api_keys": {
+    "youtube_api_key": "AIzaSyC6cFFmWaOVCO4vnPJgb1ps7TKWB_WBSDo",
+    "youtube_client_id": "61392229027-ojv657qqfchjtlfr6uefojmulqdgdm47.apps.googleusercontent.com",
+    "youtube_client_secret": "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",
+    "gemini_api_key": "AIzaSyAZzBLArNEvrgZXKJp_qFoLX8XalZ0oPD4",
+    "n8n_api_key": "YOUR_N8N_KEY"
+  }
+}

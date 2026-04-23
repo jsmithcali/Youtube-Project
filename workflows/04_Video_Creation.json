@@ -1,0 +1,70 @@
+{
+  "name": "04_Video_Creation",
+  "nodes": [
+    {
+      "parameters": {
+        "watch": true,
+        "path": "/audio"
+      },
+      "id": "trigger",
+      "name": "Audio File Trigger",
+      "type": "n8n-nodes-base.fileNodes",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.veed.io/v1/video/generate",
+        "options": {
+          "method": "POST",
+          "body": {
+            "script": "{{$json.script}}",
+            "voice": "{{$json.voiceId}}",
+            "style": "{{$json.videoStyle}}",
+            "duration": "{{$json.duration}}"
+          },
+          "headers": {
+            "Authorization": "Bearer {{$env.VEED_API_KEY}}"
+          }
+        }
+      },
+      "id": "veed_api",
+      "name": "VEED Video API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = items[0].json;\n\n// Video style mapping\nconst styleMap = {\n  daily_truth: { style: 'professional', bg_music: 'ambient' },\n  hype_zone: { style: 'energetic', bg_music: 'upbeat' },\n  wonder_world: { style: 'animated', bg_music: 'cartoon' }\n};\n\nconst style = styleMap[data.channel] || styleMap.daily_truth;\n\nreturn [{\n  json: {\n    ...data,\n    videoStyle: style.style,\n    bgMusic: style.bg_music,\n    videoUrl: data.video_url || '',\n    status: 'rendered'\n  }\n}];"
+      },
+      "id": "video_config",
+      "name": "Video Config",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "data": "={{JSON.stringify($json)}}",
+        "fileName": "video_meta_{{$json.channel}}_{{$json.topic}}"
+      },
+      "id": "save_metadata",
+      "name": "Save Metadata",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Audio File Trigger": {
+      "main": [[{"node": "VEED Video API", "type": "main"}]]
+    },
+    "VEED Video API": {
+      "main": [[{"node": "Video Config", "type": "main"}]]
+    },
+    "Video Config": {
+      "main": [[{"node": "Save Metadata", "type": "main"}]]
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "name": "03_Voice_Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "watch": true,
+        "path": "/scripts"
+      },
+      "id": "trigger",
+      "name": "Script File Trigger",
+      "type": "n8n-nodes-base.file nodes",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://ttsmp3.com/text_to_speech.php",
+        "options": {
+          "method": "POST",
+          "body": {
+            "text": "{{$json.script}}",
+            "voice_id": "{{$json.voiceId}}"
+          },
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        }
+      },
+      "id": "tts_request",
+      "name": "TTSMP3 API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = items[0].json;\n\n// Voice mapping by channel\nconst voiceMap = {\n  daily_truth: { voice_id: 'Brian', gender: 'male' },\n  hype_zone: { voice_id: 'Eric', gender: 'male' },\n  wonder_world: { voice_id: 'Ivy', gender: 'female' }\n};\n\nconst voice = voiceMap[data.channel] || voiceMap.daily_truth;\n\nreturn [{\n  json: {\n    ...data,\n    voiceId: voice.voice_id,\n    gender: voice.gender,\n    ttsUrl: data.audio_url || '',\n    processed: true\n  }\n}];"
+      },
+      "id": "voice_config",
+      "name": "Configure Voice",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "data": "={{$json.script}}",
+        "fileName": "audio_{{$json.channel}}_{{$json.topic}}"
+      },
+      "id": "save_audio",
+      "name": "Save Audio",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Script File Trigger": {
+      "main": [[{"node": "TTSMP3 API", "type": "main"}]]
+    },
+    "TTSMP3 API": {
+      "main": [[{"node": "Configure Voice", "type": "main"}]]
+    },
+    "Configure Voice": {
+      "main": [[{"node": "Save Audio", "type": "main"}]]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6b35"/>
+      <stop offset="100%" style="stop-color:#f7c331"/>
+    </linearGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#bg)"/>
+  <text x="100" y="200" font-size="150" opacity="0.2">⚡</text>
+  <text x="2300" y="1200" font-size="200" opacity="0.2">🔥</text>
+  <text x="1280" y="700" text-anchor="middle" font-family="Arial Black" font-size="220" fill="#fff" transform="skewX(-10)">HYPE ZONE</text>
+  <text x="1280" y="900" text-anchor="middle" font-family="Arial Black" font-size="60" fill="#1a1a2e" letter-spacing="10">GAMING • MUSIC • TECH</text>
+  <circle cx="1280" cy="450" r="150" fill="#fff" opacity="0.9"/>
+  <text x="1280" y="500" text-anchor="middle" font-size="150">🎮</text>
+</svg>

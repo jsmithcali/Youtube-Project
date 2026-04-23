@@ -1,0 +1,95 @@
+{
+  "name": "06_YouTube_Upload",
+  "nodes": [
+    {
+      "parameters": {
+        "watch": true,
+        "path": "/ready_to_upload"
+      },
+      "id": "trigger",
+      "name": "Video Ready Trigger",
+      "type": "n8n-nodes-base.fileNodes",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = items[0].json;\n\n// Channel configuration\nconst channelConfig = {\n  daily_truth: {\n    channelId: 'YOUR_DAILY_TRUTH_CHANNEL_ID',\n    playlistId: 'YOUR_DAILY_TRUTH_PLAYLIST',\n    description: 'Daily Truth brings you the latest on Finance, Tech, True Crime & more.\\n\\nSubscribe for daily content that matters to you.\\n\\n#DailyTruth #{{$json.niche}}'\n  },\n  hype_zone: {\n    channelId: 'YOUR_HYPE_ZONE_CHANNEL_ID',\n    playlistId: 'YOUR_HYPE_ZONE_PLAYLIST',\n    description: 'Hype Zone - Your daily dose of Gaming, Music, Tech & Sports!\\n\\nSubscribe and join the zone!\\n\\n#HypeZone #Gaming #Music'\n  },\n  wonder_world: {\n    channelId: 'YOUR_WONDER_WORLD_CHANNEL_ID',\n    playlistId: 'YOUR_WONDER_WORLD_PLAYLIST',\n    description: 'Wonder World - Magical stories, fun learning & songs for kids!\\n\\nSubscribe for new videos every day!\\n\\n#Kids #Learning #Fun'\n  }\n};\n\nconst config = channelConfig[data.channel] || channelConfig.daily_truth;\n\n// Generate SEO tags\nconst baseTags = ['trending', data.niche, data.topic.replace(/\\s+/g, '')];\nconst trendTags = data.trending ? ['viral', 'exploding', '2026'] : [];\nconst allTags = [...baseTags, ...trendTags].slice(0, 15);\n\n// Generate description with timestamps\nconst timestamp = new Date().toISOString().split('T')[0];\nconst fullDescription = `${config.description}\\n\\n📌 Timestamps:\\n00:00 - Intro\\n01:00 - ${data.topic}\\n\\n✅ Related Videos:\\n• ${data.topic} Part 2\\n\\n📅 Published: ${timestamp}`;\n\nreturn [{\n  json: {\n    ...data,\n    youtubeChannelId: config.channelId,\n    playlistId: config.playlistId,\n    description: fullDescription,\n    tags: allTags,\n    privacyStatus: 'public',\n    scheduled: true\n  }\n}];"
+      },
+      "id": "prepare_metadata",
+      "name": "Prepare Metadata",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/videos",
+        "options": {
+          "method": "POST",
+          "qs": {
+            "part": "snippet,status",
+            "key": "{{$env.YOUTUBE_API_KEY}}"
+          },
+          "body": {
+            "snippet": {
+              "title": "{{$json.title}}",
+              "description": "{{$json.description}}",
+              "tags": "{{$json.tags}}",
+              "categoryId": "{{$json.categoryId}}",
+              "channelId": "{{$json.youtubeChannelId}}"
+            },
+            "status": {
+              "privacyStatus": "{{$json.privacyStatus}}",
+              "publishAt": "{{$json.scheduledAt}}",
+              "selfDeclaredMadeForKids": "{{$json.madeForKids}}"
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json"
+          }
+        }
+      },
+      "id": "youtube_upload",
+      "name": "YouTube Data API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = items[0].json;\n\nreturn [{\n  json: {\n    videoId: data.id || '',\n    youtubeUrl: `https://youtube.com/watch?v=${data.id}`,\n    title: data.title,\n    channel: data.channel,\n    publishedAt: new Date().toISOString(),\n    status: 'uploaded'\n  }\n}];"
+      },
+      "id": "confirm_upload",
+      "name": "Confirm Upload",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "data": "={{JSON.stringify($json)}}",
+        "fileName": "uploaded_{{$json.videoId}}"
+      },
+      "id": "log_upload",
+      "name": "Log Upload",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    }
+  ],
+  "connections": {
+    "Video Ready Trigger": {
+      "main": [[{"node": "Prepare Metadata", "type": "main"}]]
+    },
+    "Prepare Metadata": {
+      "main": [[{"node": "YouTube Data API", "type": "main"}]]
+    },
+    "YouTube Data API": {
+      "main": [[{"node": "Confirm Upload", "type": "main"}]]
+    },
+    "Confirm Upload": {
+      "main": [[{"node": "Log Upload", "type": "main"}]]
+    }
+  }
+}

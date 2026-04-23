@@ -1,0 +1,64 @@
+{
+  "name": "05_Thumbnail_Creation",
+  "nodes": [
+    {
+      "parameters": {
+        "watch": true,
+        "path": "/video"
+      },
+      "id": "trigger",
+      "name": "Video Ready Trigger",
+      "type": "n8n-nodes-base.fileNodes",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = items[0].json;\n\n// Thumbnail template by channel\nconst templates = {\n  daily_truth: {\n    background: 'blue_gradient',\n    text_color: 'white',\n    elements: ['number_circle', 'arrow']\n  },\n  hype_zone: {\n    background: 'red_orange',\n    text_color: 'white',\n    elements: ['fire_emoji', 'sparks']\n  },\n  wonder_world: {\n    background: 'pastel_rainbow',\n    text_color: 'dark',\n    elements: ['stars', 'smiles']\n  }\n};\n\nconst template = templates[data.channel] || templates.daily_truth;\n\n// Generate thumbnail prompts\nconst prompts = [\n  `${template.background}, ${data.topic}, ${template.elements[0]}, ${template.text_color} text`,\n  `${data.topic}, professional look, ${template.elements[1]}, trending style`,\n  `eye-catching thumbnail, ${data.topic}, ${template.text_color} bold text, viral style`\n];\n\nreturn prompts.map((prompt, i) => ({\n  json: {\n    ...data,\n    prompt: prompt,\n    variant: i + 1,\n    template: template\n  }\n}));"
+      },
+      "id": "thumbnail_prompts",
+      "name": "Generate Prompts",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.canva.com/v1/designs",
+        "options": {
+          "method": "POST",
+          "body": {
+            "design_type: "thumbnail",\n            "title": "Thumbnail {{$json.variant}}"\n          },
+          "headers": {
+            "Authorization": "Bearer {{$env.CANVA_API_KEY}}"\n          }
+        }
+      },
+      "id": "canva_api",
+      "name": "Canva API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = items[0].json;\n\nreturn [{\n  json: {\n    ...data,\n    thumbnailUrl: data.thumbnail_url || '',\n    status: 'ready',\n    createdAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "save_thumbnail",
+      "name": "Save Thumbnail",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Video Ready Trigger": {
+      "main": [[{"node": "Generate Prompts", "type": "main"}]]
+    },
+    "Generate Prompts": {
+      "main": [[{"node": "Canva API", "type": "main"}]]
+    },
+    "Canva API": {
+      "main": [[{"node": "Save Thumbnail", "type": "main"}]]
+    }
+  }
+}

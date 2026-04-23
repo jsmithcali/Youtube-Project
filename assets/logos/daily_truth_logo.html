@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { 
+    width: 512px; 
+    height: 512px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    font-family: Arial Black, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(233,69,96,0.3) 0%, transparent 70%);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.2); opacity: 0.8; }
+  }
+  .content {
+    text-align: center;
+    z-index: 1;
+    padding: 30px;
+  }
+  .icon {
+    font-size: 120px;
+    margin-bottom: 20px;
+  }
+  .title {
+    font-size: 42px;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    text-shadow: 0 0 30px rgba(233,69,96,0.8);
+  }
+  .tagline {
+    font-size: 18px;
+    color: #e94560;
+    margin-top: 10px;
+    letter-spacing: 2px;
+  }
+  .accent {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, #e94560, #0f3460);
+  }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="content">
+    <div class="icon">📰</div>
+    <div class="title">DAILY<br>TRUTH</div>
+    <div class="tagline">REAL NEWS • REAL TALK</div>
+  </div>
+  <div class="accent"></div>
+</body>
+</html>

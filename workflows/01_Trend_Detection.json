@@ -1,0 +1,88 @@
+{
+  "name": "01_Trend_Detection",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{"field": "hours", "hoursInterval": 6}]
+        }
+      },
+      "id": "trigger",
+      "name": "Cron Trigger",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/videos",
+        "options": {
+          "qs": {
+            "part": "snippet,statistics",
+            "chart": "mostPopular",
+            "regionCode": "US",
+            "videoCategoryId": "{{$json.categoryId}}",
+            "maxResults": "10",
+            "key": "{{$env.YOUTUBE_API_KEY}}"
+          }
+        }
+      },
+      "id": "youtube_trending",
+      "name": "YouTube Trending API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://trends.google.com/trends/api/dailytrends",
+        "options": {
+          "qs": {
+            "hl": "en-US",
+            "geo": "US"
+          }
+        }
+      },
+      "id": "google_trends",
+      "name": "Google Trends API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [450, 450]
+    },
+    {
+      "parameters": {
+        "functionCode": "const trends = [];\n\n// Process YouTube trends\nif (items[0]?.json?.items) {\n  for (const item of items[0].json.items) {\n    trends.push({\n      source: 'youtube',\n      title: item.snippet.title,\n      category: item.snippet.categoryId,\n      views: item.statistics?.viewCount || 0,\n      publishedAt: item.snippet.publishedAt\n    });\n  }\n}\n\n// Process Google Trends\nif (items[1]?.json?.default?.trendingSearches) {\n  for (const item of items[1].json.default.trendingSearches) {\n    trends.push({\n      source: 'google',\n      title: item.title.query,\n      category: 'general',\n      searches: item.formattedTraffic\n    });\n  }\n}\n\n// Score and rank trends\nconst scored = trends.map(t => ({\n  ...t,\n  score: (parseInt(t.views) || 0) + (parseInt(t.searches?.replace(/\\D/g, '')) || 0) * 1000\n})).sort((a, b) => b.score - a.score).slice(0, 10);\n\nreturn scored.map(t => ({json: t}));"
+      },
+      "id": "aggregate_trends",
+      "name": "Aggregate & Score",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "data": "={{$json.title}}",
+        "name": "current_trends"
+      },
+      "id": "save_trends",
+      "name": "Save to Memory",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Cron Trigger": {
+      "main": [[{"node": "YouTube Trending API", "type": "main"}, {"node": "Google Trends API", "type": "main"}]]
+    },
+    "YouTube Trending API": {
+      "main": [[{"node": "Aggregate & Score", "type": "main"}]]
+    },
+    "Google Trends API": {
+      "main": [[{"node": "Aggregate & Score", "type": "main"}]]
+    },
+    "Aggregate & Score": {
+      "main": [[{"node": "Save to Memory", "type": "main"}]]
+    }
+  }
+}
